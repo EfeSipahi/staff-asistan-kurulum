@@ -34,9 +34,12 @@
   .indir { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-top: 24px; }
   .indir h2 { margin: 0 0 4px; }
   .indir p { margin: 0; }
+  .indir p a { color: var(--metin); }
   a.dugme { display: inline-flex; align-items: center; gap: 10px; background: var(--ana); color: var(--ana-yazi); text-decoration: none; font-weight: 600;
     font-size: 17px; padding: 12px 22px; border-radius: 10px; }
   a.dugme:hover { background: var(--ana-koyu); }
+  a.dugme.ikincil { background: transparent; color: var(--metin); border: 1px solid var(--cizgi); font-size: 16px; padding: 10px 18px; }
+  a.dugme.ikincil:hover { background: var(--zemin); }
   a.dugme svg { width: 20px; height: 20px; flex: none; }
   .surum { font-size: 14px; color: var(--soluk); }
   nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 0; font-size: 15px; }
@@ -85,13 +88,14 @@
 <div class="kap">
   <header>
     <img class="logo" src="img/logo.png" alt="Staff Ajans Asistan" width="131" height="72">
-    <div><h1>Staff Asistan</h1><small>Claude Desktop için Staff Ajans asistanı</small></div>
+    <div><h1>Staff Asistan</h1><small>Staff Ajans için Claude Desktop eklentisi</small></div>
   </header>
 
   <div class="kart indir">
     <div>
       <h2>Staff Asistan'ı indirin</h2>
       <p class="soluk">Windows 10 / 11 (64 bit). Kurulum ve güncelleme aynı dosyayla yapılır.</p>
+      <p class="soluk">Claude Desktop eklentisidir; önce <a href="https://claude.com/download" target="_blank" rel="noopener">Claude Desktop</a> kurulu olmalı.</p>
       <p class="surum" id="surum" hidden></p>
     </div>
     <a class="dugme" id="indir" href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases/latest/download/StaffAsistan.exe">
@@ -107,7 +111,7 @@
   <main>
     <section>
       <h2 id="neler-yapar">Neler yapabilir</h2>
-      <p>Staff Asistan, Claude Desktop'u personel.staffajans.com paneline bağlar. Kurulumdan sonra Claude'da yeni bir sohbet açıp ne istediğinizi normal bir cümleyle yazmanız yeterli: asistan paneli okur, işi hazırlar ve size gösterir.</p>
+      <p>Staff Asistan tek başına çalışan bir program değil, Claude Desktop'a eklenti olarak kurulur ve onu personel.staffajans.com paneline bağlar. Kurulumdan sonra Claude'da yeni bir sohbet açıp ne istediğinizi normal bir cümleyle yazmanız yeterli: asistan paneli okur, işi hazırlar ve size gösterir.</p>
 
       <div class="ozellikler">
         <div class="kart genis">
@@ -140,7 +144,7 @@
           <span class="simge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
           <h3>WhatsApp grubu kurar</h3>
           <p>Etkinlikteki herkesi ve sorumluyu bir WhatsApp grubuna ekler, sorumluyu grup yöneticisi yapar. Gizlilik ayarı yüzünden eklenemeyenler için davet linki verir. Gruba ilk mesajı siz yazarsınız; asistan kendiliğinden mesaj göndermez.</p>
-          <p class="soluk">Ofisin WhatsApp numarasının bağlı olması gerekir (kurulumda 5. adım).</p>
+          <p class="soluk">Ofisin WhatsApp numarasının bağlı olması gerekir (kurulumda 6. adım).</p>
           <p class="ornek">"Az önce açtığımız etkinlik için WhatsApp grubu kur"</p>
         </div>
 
@@ -176,8 +180,8 @@
       <h2 id="once">Başlamadan önce</h2>
       <div class="kart">
         <ul>
-          <li><a href="https://claude.ai/download">Claude Desktop</a> kurulu ve hesabınızla giriş yapılmış olmalı.</li>
-          <li>Lisans anahtarınız (Staff Asistan sağlayıcısından alınır; ajansın bütün bilgisayarlarında aynı anahtar kullanılır).</li>
+          <li>Bir Claude hesabı. Claude Desktop'u kurulumun 1. adımında indireceksiniz.</li>
+          <li>Lisans anahtarınız (Staff Asistan sağlayıcısından alınır).</li>
           <li>personel.staffajans.com hesabınızın e-postası ve şifresi.</li>
         </ul>
       </div>
@@ -187,7 +191,18 @@
       <h2 id="kurulum">Kurulum</h2>
 
       <div class="kart adim"><span class="no">1</span><div>
-        <h3>İndirin</h3>
+        <h3>Claude Desktop'u kurun</h3>
+        <p>Staff Asistan, Claude Desktop'a eklenti olarak çalışır; önce Claude Desktop kurulu olmalı. Zaten kuruluysa ve hesabınızla giriş yaptıysanız 2. adıma geçin.</p>
+        <ol>
+          <li>Aşağıdaki düğmeyle Claude'un indirme sayfasını açın ve Windows sürümünü indirin.</li>
+          <li>İndirilen dosyayı açıp kurulumu tamamlayın.</li>
+          <li>Claude Desktop'u açın ve Claude hesabınızla giriş yapın.</li>
+        </ol>
+        <p><a class="dugme ikincil" href="https://claude.com/download" target="_blank" rel="noopener">Claude Desktop'u indir</a></p>
+      </div></div>
+
+      <div class="kart adim"><span class="no">2</span><div>
+        <h3>Staff Asistan'ı indirin</h3>
         <p>Yukarıdaki <kbd>İndir</kbd> düğmesine basın. Program yeni olduğu ve yaygın indirilmediği için Edge uyarı verir:</p>
         <ol>
           <li>İndirilenler listesinde uyarının üstüne gelin, <kbd>…</kbd> düğmesine basın ve <kbd>Sakla</kbd>'yı (Keep) seçin.</li>
@@ -198,37 +213,37 @@
         <figure><img src="img/edge-2-yine-de-sakla.png" alt="Edge: Sil düğmesinin okundan Yine de sakla (Keep anyway)" width="372" height="448" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">2</span><div>
+      <div class="kart adim"><span class="no">3</span><div>
         <h3>Çalıştırın</h3>
         <p>İndirilenler listesinde <kbd>Dosyayı aç</kbd>'a (Open file) basın ya da İndirilenler klasöründe <b>StaffAsistan.exe</b>'ye çift tıklayın. "Windows kişisel bilgisayarınızı korudu" (Windows protected your PC) çıkarsa <kbd>Ek bilgi</kbd> (More info) → <kbd>Yine de çalıştır</kbd> (Run anyway). Kurulum penceresi açılır.</p>
         <figure><img src="img/windows-yine-de-calistir.png" alt="Windows SmartScreen: Ek bilgiden sonra Yine de çalıştır (Run anyway)" width="532" height="498" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">3</span><div>
+      <div class="kart adim"><span class="no">4</span><div>
         <h3>Lisans anahtarı</h3>
         <p>Size verilen lisans anahtarını yapıştırın ve <kbd>Doğrula</kbd>'ya basın.</p>
         <figure><img src="img/1-lisans.png" alt="Lisans anahtarı ekranı" width="724" height="493" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">4</span><div>
+      <div class="kart adim"><span class="no">5</span><div>
         <h3>Panel hesabı</h3>
         <p>personel.staffajans.com'a girdiğiniz e-posta ve şifreyi yazıp <kbd>Giriş yap</kbd>'a basın. Şifre yalnızca bu bilgisayarda, Windows'un korumasıyla saklanır.</p>
         <figure><img src="img/2-panel.png" alt="Panel hesabı ekranı" width="724" height="524" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">5</span><div>
+      <div class="kart adim"><span class="no">6</span><div>
         <h3>WhatsApp (isteğe bağlı)</h3>
         <p>Etkinlikler için WhatsApp grubu kurmak istiyorsanız ofisin WhatsApp numarasını bağlayın: <kbd>QR ile bağla</kbd>'ya basın, telefonda WhatsApp → Ayarlar → Bağlı cihazlar → Cihaz bağla ile kodu okutun. İstemiyorsanız <kbd>Şimdilik atla</kbd>; sonra da bağlayabilirsiniz.</p>
         <figure><img src="img/4-whatsapp-qr.png" alt="WhatsApp QR kodu ekranı" width="724" height="600" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">6</span><div>
+      <div class="kart adim"><span class="no">7</span><div>
         <h3>Claude Desktop'a bağlayın</h3>
         <p><kbd>Kur ve bağla</kbd>'ya basın. Program bilgisayara kopyalanır, Claude Desktop'a eklenir ve Başlat menüsüne "Staff Asistan" kısayolu konur. "Bağlantı denendi: çalışıyor" yazınca <kbd>İleri</kbd>.</p>
         <figure><img src="img/6-claude-tamam.png" alt="Claude Desktop'a bağlama ekranı" width="724" height="495" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">7</span><div>
+      <div class="kart adim"><span class="no">8</span><div>
         <h3>Claude Desktop'u yeniden açın</h3>
         <p>Claude Desktop açıksa tamamen kapatın: saatin yanındaki sistem tepsisinde Claude simgesine sağ tıklayın → <kbd>Exit</kbd>. Sonra yeniden açın ve bir etkinliği adıyla ya da tarihiyle sorarak deneyin, örneğin: <i>"Dünkü ABC işinin proformasını hazırla"</i>.</p>
         <p class="soluk">İndirdiğiniz dosyayı artık silebilirsiniz; program kendi kopyasıyla çalışır.</p>
