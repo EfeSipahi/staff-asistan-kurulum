@@ -8,6 +8,13 @@
 <title>Staff Asistan Kurulumu</title>
 <meta name="description" content="Staff Asistan'ı indirin ve Claude Desktop'a kurun.">
 <link rel="icon" type="image/png" href="img/simge.png">
+<script>
+  // Hangi bilgisayarın adımları: ?os=mac / ?os=windows, yoksa tarayıcının söylediği. Mac seçiliyse <html data-os="mac">.
+  (function () {
+    var q = new URLSearchParams(location.search).get("os");
+    if (q ? q === "mac" : /Macintosh/.test(navigator.userAgent)) document.documentElement.setAttribute("data-os", "mac");
+  })();
+</script>
 <style>
   /* Kurulum penceresiyle aynı renkler (staff-asistan/data/kurulum.html): siyah, beyaz; vurgu logodaki kırmızı. */
   :root {
@@ -23,6 +30,13 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  /* Windows / Mac: yalnızca seçilen bilgisayarın metinleri görünür. */
+  html[data-os="mac"] [data-os="windows"], html:not([data-os="mac"]) [data-os="mac"] { display: none !important; }
+  .secim { display: inline-flex; gap: 3px; padding: 3px; margin: 0 0 14px; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--zemin); }
+  .secim button { font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 7px; padding: 5px 18px; background: transparent; color: var(--soluk); cursor: pointer; }
+  .secim button[aria-pressed="true"] { background: var(--kart); color: var(--metin); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  .secim button:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 1px; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--zemin); color: var(--metin); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
   .kap { max-width: 780px; margin: 0 auto; padding: 28px 16px 48px; }
@@ -59,7 +73,7 @@
   .not { border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; font-size: 15px; background: var(--uyari-acik); color: var(--uyari); }
   kbd { font: inherit; font-weight: 600; white-space: nowrap; }
   details { border-top: 1px solid var(--cizgi); padding: 12px 0; }
-  details:first-of-type { border-top: 0; padding-top: 0; }
+  html:not([data-os="mac"]) details[data-os="windows"]:first-of-type, html[data-os="mac"] details[data-os="mac"]:first-of-type { border-top: 0; padding-top: 0; }
   summary { cursor: pointer; font-weight: 600; }
   details > :not(summary) { margin-top: 8px; }
   .ozellikler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
@@ -93,14 +107,25 @@
 
   <div class="kart indir">
     <div>
+      <div class="secim" role="group" aria-label="Bilgisayarınız">
+        <button type="button" data-sec="windows" aria-pressed="true">Windows</button>
+        <button type="button" data-sec="mac" aria-pressed="false">Mac</button>
+      </div>
       <h2>Staff Asistan'ı indirin</h2>
-      <p class="soluk">Windows 10 / 11 (64 bit). Kurulum ve güncelleme aynı dosyayla yapılır.</p>
+      <p class="soluk" data-os="windows">Windows 10 / 11 (64 bit). Kurulum ve güncelleme aynı dosyayla yapılır.</p>
+      <p class="soluk" data-os="mac">macOS 13 (Ventura) ve sonrası; Apple Silicon (M1, M2, M3…) ve Intel işlemcili Mac'ler için tek dosya. Kurulum ve güncelleme aynı dosyayla yapılır.</p>
       <p class="soluk">Claude Desktop eklentisidir; önce <a href="https://claude.com/download" target="_blank" rel="noopener">Claude Desktop</a> kurulu olmalı.</p>
-      <p class="surum" id="surum" hidden></p>
+      <p class="surum" id="surum" data-os="windows" hidden></p>
+      <p class="surum" id="surumMac" data-os="mac" hidden></p>
+      <p class="not" id="macYok" data-os="mac" hidden>Mac sürümü henüz yayınlanmadı.</p>
     </div>
-    <a class="dugme" id="indir" href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases/latest/download/StaffAsistan.exe">
+    <a class="dugme" id="indir" data-os="windows" href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases/latest/download/StaffAsistan.exe">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
       İndir
+    </a>
+    <a class="dugme" id="indirMac" data-os="mac" href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases/latest/download/StaffAsistan-Mac.zip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      Mac için indir
     </a>
   </div>
 
@@ -169,7 +194,7 @@
             <li>Onayınız olmadan hiçbir şey yapmaz: etkinlik açmadan, personel eklemeden, grup kurmadan ve fiyat kaydetmeden önce önizleme gösterir ve açıkça "evet" demenizi bekler.</li>
             <li>Panelde silme, güncelleme, ödeme ve onay yapamaz. Personel çıkarma, ücret değiştirme ve ödemeler panelden yapılır.</li>
             <li>Personel kayıtlarındaki TC kimlik numarası, IBAN, telefon, e-posta, adres ve sağlık bilgileri yapay zekâya gönderilmez.</li>
-            <li>Panel şifreniz yalnızca bu bilgisayarda, Windows'un korumasıyla saklanır.</li>
+            <li>Panel şifreniz yalnızca bu bilgisayarda, <span data-os="windows">Windows'un korumasıyla</span><span data-os="mac">Mac'in Anahtar Zinciri (Keychain) korumasıyla</span> saklanır.</li>
           </ul>
           <p class="soluk">Etkinlik açıklamaları ve notları olduğu gibi okunur; bu alanlara kişisel bilgi yazmayın.</p>
         </div>
@@ -183,6 +208,7 @@
           <li>Bir Claude hesabı. Claude Desktop'u kurulumun 1. adımında indireceksiniz.</li>
           <li>Lisans anahtarınız (Staff Asistan sağlayıcısından alınır).</li>
           <li>personel.staffajans.com hesabınızın e-postası ve şifresi.</li>
+          <li data-os="mac">macOS 13 (Ventura) ya da daha yeni bir Mac. Sürümü sol üstteki Apple menüsü (elma simgesi) → <kbd>Bu Mac Hakkında</kbd>'dan görebilirsiniz.</li>
         </ul>
       </div>
     </section>
@@ -194,14 +220,36 @@
         <h3>Claude Desktop'u kurun</h3>
         <p>Staff Asistan, Claude Desktop'a eklenti olarak çalışır; önce Claude Desktop kurulu olmalı. Zaten kuruluysa ve hesabınızla giriş yaptıysanız 2. adıma geçin.</p>
         <ol>
-          <li>Aşağıdaki düğmeyle Claude'un indirme sayfasını açın ve Windows sürümünü indirin.</li>
-          <li>İndirilen dosyayı açıp kurulumu tamamlayın.</li>
+          <li>Aşağıdaki düğmeyle Claude'un indirme sayfasını açın ve <span data-os="windows">Windows</span><span data-os="mac">Mac (macOS)</span> sürümünü indirin.</li>
+          <li data-os="windows">İndirilen dosyayı açıp kurulumu tamamlayın.</li>
+          <li data-os="mac">İndirilen dosyayı açın ve Claude'u Uygulamalar (Applications) klasörüne sürükleyin.</li>
           <li>Claude Desktop'u açın ve Claude hesabınızla giriş yapın.</li>
         </ol>
         <p><a class="dugme ikincil" href="https://claude.com/download" target="_blank" rel="noopener">Claude Desktop'u indir</a></p>
       </div></div>
 
-      <div class="kart adim"><span class="no">2</span><div>
+      <div class="kart adim" data-os="mac"><span class="no">2</span><div>
+        <h3>Staff Asistan'ı indirin</h3>
+        <p>Yukarıdaki <kbd>Mac için indir</kbd> düğmesine basın.</p>
+        <ul>
+          <li>Safari indirdiği zip dosyasını genellikle kendisi açar: İndirilenler klasöründe <b>Staff Asistan</b> uygulaması belirir.</li>
+          <li>Chrome ya da başka bir tarayıcıyla indirdiyseniz İndirilenler klasöründeki <b>StaffAsistan-Mac.zip</b>'e çift tıklayın; yanında <b>Staff Asistan</b> belirir.</li>
+        </ul>
+        <p class="soluk">Uygulamayı Uygulamalar klasörüne kendiniz taşımanız gerekmez; kurulum kendisi kopyalar.</p>
+      </div></div>
+
+      <div class="kart adim" data-os="mac"><span class="no">3</span><div>
+        <h3>Açın ve Mac'in onayını verin</h3>
+        <p>Staff Asistan, Apple'a kayıtlı bir geliştirici imzası taşımadığı için Mac ilk açılışta uygulamayı engeller. Onay bir kez verilir:</p>
+        <ol>
+          <li>İndirilenler'de <b>Staff Asistan</b>'a çift tıklayın. Mac uygulamanın açılmadığını söyler: <kbd>Bitti</kbd>'ye basın (eski macOS'ta <kbd>Vazgeç</kbd>). <kbd>Çöp Sepeti'ne Taşı</kbd>'yı seçmeyin.</li>
+          <li>Sol üstteki Apple menüsü (elma simgesi) → <kbd>Sistem Ayarları</kbd> → <kbd>Gizlilik ve Güvenlik</kbd>. Sayfayı aşağı kaydırın; Staff Asistan'ın engellendiğini söyleyen satırdaki <kbd>Yine de Aç</kbd>'a basın.</li>
+          <li>Açılan pencerede yine <kbd>Yine de Aç</kbd>'a basın ve Mac'inizin şifresini girin (ya da Touch ID). Kurulum penceresi açılır.</li>
+        </ol>
+        <p class="soluk">Pencere, Chrome ya da Edge kuruluysa ayrı bir pencerede, değilse Safari'de yeni bir sekmede açılır. Kurulum bitene kadar kapatmayın.</p>
+      </div></div>
+
+      <div class="kart adim" data-os="windows"><span class="no">2</span><div>
         <h3>Staff Asistan'ı indirin</h3>
         <p>Yukarıdaki <kbd>İndir</kbd> düğmesine basın. Program yeni olduğu ve yaygın indirilmediği için Edge uyarı verir:</p>
         <ol>
@@ -213,7 +261,7 @@
         <figure><img src="img/edge-2-yine-de-sakla.png" alt="Edge: Sil düğmesinin okundan Yine de sakla (Keep anyway)" width="372" height="448" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">3</span><div>
+      <div class="kart adim" data-os="windows"><span class="no">3</span><div>
         <h3>Çalıştırın</h3>
         <p>İndirilenler listesinde <kbd>Dosyayı aç</kbd>'a (Open file) basın ya da İndirilenler klasöründe <b>StaffAsistan.exe</b>'ye çift tıklayın. "Windows kişisel bilgisayarınızı korudu" (Windows protected your PC) çıkarsa <kbd>Ek bilgi</kbd> (More info) → <kbd>Yine de çalıştır</kbd> (Run anyway). Kurulum penceresi açılır.</p>
         <figure><img src="img/windows-yine-de-calistir.png" alt="Windows SmartScreen: Ek bilgiden sonra Yine de çalıştır (Run anyway)" width="532" height="498" loading="lazy"></figure>
@@ -227,8 +275,9 @@
 
       <div class="kart adim"><span class="no">5</span><div>
         <h3>Panel hesabı</h3>
-        <p>personel.staffajans.com'a girdiğiniz e-posta ve şifreyi yazıp <kbd>Giriş yap</kbd>'a basın. Şifre yalnızca bu bilgisayarda, Windows'un korumasıyla saklanır.</p>
-        <figure><img src="img/2-panel.png" alt="Panel hesabı ekranı" width="724" height="524" loading="lazy"></figure>
+        <p>personel.staffajans.com'a girdiğiniz e-posta ve şifreyi yazıp <kbd>Giriş yap</kbd>'a basın. Şifre yalnızca bu bilgisayarda, <span data-os="windows">Windows'un korumasıyla</span><span data-os="mac">Mac'in Anahtar Zinciri (Keychain) korumasıyla</span> saklanır.</p>
+        <figure data-os="windows"><img src="img/2-panel.png" alt="Panel hesabı ekranı" width="724" height="524" loading="lazy"></figure>
+        <figure data-os="mac"><img src="img/mac-2-panel.png" alt="Panel hesabı ekranı (Mac)" width="724" height="524" loading="lazy"></figure>
       </div></div>
 
       <div class="kart adim"><span class="no">6</span><div>
@@ -239,11 +288,19 @@
 
       <div class="kart adim"><span class="no">7</span><div>
         <h3>Claude Desktop'a bağlayın</h3>
-        <p><kbd>Kur ve bağla</kbd>'ya basın. Program bilgisayara kopyalanır, Claude Desktop'a eklenir ve Başlat menüsüne "Staff Asistan" kısayolu konur. "Bağlantı denendi: çalışıyor" yazınca <kbd>İleri</kbd>.</p>
-        <figure><img src="img/6-claude-tamam.png" alt="Claude Desktop'a bağlama ekranı" width="724" height="495" loading="lazy"></figure>
+        <p><kbd>Kur ve bağla</kbd>'ya basın. <span data-os="windows">Program bilgisayara kopyalanır, Claude Desktop'a eklenir ve Başlat menüsüne "Staff Asistan" kısayolu konur.</span><span data-os="mac">Program kullanıcı klasörünüzdeki Uygulamalar klasörüne kopyalanır ve Claude Desktop'a eklenir.</span> "Bağlantı denendi: çalışıyor" yazınca <kbd>İleri</kbd>.</p>
+        <figure data-os="windows"><img src="img/6-claude-tamam.png" alt="Claude Desktop'a bağlama ekranı" width="724" height="495" loading="lazy"></figure>
+        <figure data-os="mac"><img src="img/mac-6-claude-tamam.png" alt="Claude Desktop'a bağlama ekranı (Mac)" width="724" height="517" loading="lazy"></figure>
       </div></div>
 
-      <div class="kart adim"><span class="no">8</span><div>
+      <div class="kart adim" data-os="mac"><span class="no">8</span><div>
+        <h3>Claude Desktop'u yeniden açın</h3>
+        <p>Claude Desktop açıksa tamamen kapatın: Claude penceresi öndeyken <kbd>⌘ Q</kbd>'ya basın (ya da üstteki menüden Claude → <kbd>Claude'dan Çık</kbd>). Sonra yeniden açın ve bir etkinliği adıyla ya da tarihiyle sorarak deneyin, örneğin: <i>"Dünkü ABC işinin proformasını hazırla"</i>.</p>
+        <p>İlk proformada Mac, Belgeler klasörüne erişim izni sorar: <kbd>İzin Ver</kbd>'e basın (proformalar Belgeler → Staff Proforma'ya kaydedilir).</p>
+        <p class="soluk">İndirdiğiniz dosyayı ve zip'i artık silebilirsiniz; program Uygulamalar klasöründeki kopyasıyla çalışır.</p>
+      </div></div>
+
+      <div class="kart adim" data-os="windows"><span class="no">8</span><div>
         <h3>Claude Desktop'u yeniden açın</h3>
         <p>Claude Desktop açıksa tamamen kapatın: saatin yanındaki sistem tepsisinde Claude simgesine sağ tıklayın → <kbd>Exit</kbd>. Sonra yeniden açın ve bir etkinliği adıyla ya da tarihiyle sorarak deneyin, örneğin: <i>"Dünkü ABC işinin proformasını hazırla"</i>.</p>
         <p class="soluk">İndirdiğiniz dosyayı artık silebilirsiniz; program kendi kopyasıyla çalışır.</p>
@@ -255,13 +312,18 @@
       <h2 id="guncelleme">Güncelleme</h2>
       <div class="kart">
         <p>Yeni sürüm çıktığında:</p>
-        <ol>
+        <ol data-os="mac">
+          <li>Bu sayfadan yeni dosyayı indirin.</li>
+          <li>İndirilen Staff Asistan'ı açın (Mac'in onayı yeni sürümde yine istenebilir; adımlar kurulumdaki gibi). Açılan pencerede Claude Desktop satırındaki <kbd>Güncelle</kbd>'ye, sonraki ekranda bir kez daha <kbd>Güncelle</kbd>'ye basın. "Kurulu ve güncel" yazınca <kbd>İleri</kbd> → <kbd>Kapat</kbd>.</li>
+          <li>Claude Desktop'u <kbd>⌘ Q</kbd> ile kapatıp yeniden açın; yeni sürüm o zaman çalışmaya başlar.</li>
+        </ol>
+        <ol data-os="windows">
           <li>Bu sayfadan yeni dosyayı indirin.</li>
           <li>Claude Desktop'u tamamen kapatın (sistem tepsisi → Claude → <kbd>Exit</kbd>).</li>
           <li>İndirilen dosyayı açın (uyarılar kurulumdaki gibi). Açılan pencerede Claude Desktop satırındaki <kbd>Güncelle</kbd>'ye, sonraki ekranda bir kez daha <kbd>Güncelle</kbd>'ye basın. "Kurulu ve güncel" yazınca <kbd>İleri</kbd> → <kbd>Kapat</kbd>.</li>
           <li>Claude Desktop'u açın.</li>
         </ol>
-        <p class="soluk">Lisans, panel hesabı ve WhatsApp bağlantısı olduğu gibi kalır.</p>
+        <p class="soluk">Lisans, panel hesabı ve WhatsApp bağlantısı olduğu gibi kalır.<span data-os="mac"> Mac, Belgeler klasörü iznini yeniden sorabilir.</span></p>
         <figure><img src="img/8-guncelle.png" alt="Güncelle düğmeli ayarlar ekranı" width="724" height="595" loading="lazy"></figure>
         <div id="neler" hidden>
           <h3 style="margin-top:20px">Bu sürümde neler değişti</h3>
@@ -273,7 +335,8 @@
     <section>
       <h2 id="ayarlar">Ayarları değiştirme</h2>
       <div class="kart">
-        <p>Başlat menüsünden <b>Staff Asistan</b>'ı açın. Lisans anahtarı, panel hesabı ve WhatsApp numarası buradan değiştirilir.</p>
+        <p data-os="mac">Spotlight'ı açın (<kbd>⌘ + boşluk</kbd>), <b>Staff Asistan</b> yazıp Enter'a basın. Lisans anahtarı, panel hesabı ve WhatsApp numarası buradan değiştirilir.</p>
+        <p data-os="windows">Başlat menüsünden <b>Staff Asistan</b>'ı açın. Lisans anahtarı, panel hesabı ve WhatsApp numarası buradan değiştirilir.</p>
         <p class="soluk">Değişiklikten sonra Claude Desktop'u tamamen kapatıp yeniden açın.</p>
       </div>
     </section>
@@ -281,62 +344,93 @@
     <section>
       <h2 id="kaldirma">Kaldırma</h2>
       <div class="kart">
-        <p>Önce Claude Desktop'u tamamen kapatın. Sonra <kbd>Ayarlar</kbd> → <kbd>Uygulamalar</kbd> → <kbd>Yüklü uygulamalar</kbd> → <b>Staff Asistan</b> → <kbd>Kaldır</kbd>. Ya da Başlat menüsünden Staff Asistan'ı açıp en alttaki "Staff Asistan'ı bu bilgisayardan kaldır" bağlantısına basın.</p>
+        <p data-os="mac">Önce Claude Desktop'u <kbd>⌘ Q</kbd> ile kapatın. Sonra Spotlight'tan (<kbd>⌘ + boşluk</kbd>) Staff Asistan'ı açıp en alttaki "Staff Asistan'ı bu bilgisayardan kaldır" bağlantısına basın.</p>
+        <p data-os="mac">Uygulamayı Çöp Sepeti'ne atmak yetmez: Claude Desktop'taki bağlantısı ve kayıtlı bilgileri kalır.</p>
+        <p data-os="windows">Önce Claude Desktop'u tamamen kapatın. Sonra <kbd>Ayarlar</kbd> → <kbd>Uygulamalar</kbd> → <kbd>Yüklü uygulamalar</kbd> → <b>Staff Asistan</b> → <kbd>Kaldır</kbd>. Ya da Başlat menüsünden Staff Asistan'ı açıp en alttaki "Staff Asistan'ı bu bilgisayardan kaldır" bağlantısına basın.</p>
         <p class="soluk">Hazırladığınız proformalar silinmez.</p>
-        <figure><img src="img/9-kaldir.png" alt="Kaldırma ekranı" width="724" height="566" loading="lazy"></figure>
+        <figure data-os="windows"><img src="img/9-kaldir.png" alt="Kaldırma ekranı" width="724" height="566" loading="lazy"></figure>
+        <figure data-os="mac"><img src="img/mac-9-kaldir.png" alt="Kaldırma ekranı (Mac)" width="724" height="523" loading="lazy"></figure>
       </div>
     </section>
 
     <section>
       <h2 id="sorunlar">Sorun giderme</h2>
       <div class="kart">
-        <details>
+        <details data-os="mac">
+          <summary>Mac uygulamayı açmama izin vermiyor</summary>
+          <p>Sistem Ayarları → Gizlilik ve Güvenlik → <kbd>Yine de Aç</kbd> (adımlar <a href="#kurulum">Kurulum</a>'un 3. adımında). <kbd>Yine de Aç</kbd> görünmüyorsa uygulamayı bir kez daha açmayı deneyin: düğme, açma denemesinden sonra yaklaşık bir saat görünür.</p>
+        </details>
+        <details data-os="mac">
+          <summary>Claude Desktop'ta Staff Asistan görünmüyor</summary>
+          <p>Claude Desktop'u pencereyi kapatarak değil, <kbd>⌘ Q</kbd> ile kapatıp yeniden açın. Olmazsa Spotlight'tan Staff Asistan'ı açın ve Claude Desktop satırında <kbd>Bağla</kbd> ya da <kbd>Güncelle</kbd>'ye basın.</p>
+        </details>
+        <details data-os="mac">
+          <summary>Proforma kaydedilemiyor (Belgeler izni)</summary>
+          <p>Sistem Ayarları → Gizlilik ve Güvenlik → <kbd>Dosyalar ve Klasörler</kbd>: Staff Asistan'ın (listede yoksa Claude'un) altındaki <b>Belgeler Klasörü</b> iznini açın. Sonra Claude Desktop'u <kbd>⌘ Q</kbd> ile kapatıp yeniden açın.</p>
+        </details>
+        <details data-os="windows">
           <summary>Edge ya da Windows dosyayı açmama izin vermiyor</summary>
           <p>Program yeni ve yaygın olmadığı için Windows uyarı verir. Dosyayı yalnızca bu sayfadan indirdiyseniz: Edge'de <kbd>…</kbd> → <kbd>Sakla</kbd> → <kbd>Sil</kbd>'in yanındaki ok → <kbd>Yine de sakla</kbd>; açarken <kbd>Ek bilgi</kbd> → <kbd>Yine de çalıştır</kbd> (adımlar <a href="#kurulum">Kurulum</a>'da resimli).</p>
         </details>
-        <details>
+        <details data-os="windows">
           <summary>Claude Desktop'ta Staff Asistan görünmüyor</summary>
           <p>Claude Desktop'u pencereyi kapatarak değil, sistem tepsisinden <kbd>Exit</kbd> ile kapatıp yeniden açın. Olmazsa Başlat menüsünden Staff Asistan'ı açın ve Claude Desktop satırında <kbd>Bağla</kbd> ya da <kbd>Güncelle</kbd>'ye basın.</p>
         </details>
-        <details>
+        <details data-os="windows">
           <summary>Güncelle "dosya kullanımda" hatası veriyor</summary>
           <p>Claude Desktop hâlâ açık. Sistem tepsisinden <kbd>Exit</kbd> ile kapatıp <kbd>Tekrar dene</kbd>'ye basın.</p>
         </details>
         <details>
           <summary>"Lisans süresi doldu" yazıyor</summary>
-          <p>Staff Asistan sağlayıcısından yeni lisans anahtarı isteyin. Başlat menüsü → Staff Asistan → Lisans satırında <kbd>Değiştir</kbd>.</p>
+          <p>Staff Asistan sağlayıcısından yeni lisans anahtarı isteyin. <span data-os="windows">Başlat menüsü</span><span data-os="mac">Spotlight (⌘ + boşluk)</span> → Staff Asistan → Lisans satırında <kbd>Değiştir</kbd>.</p>
         </details>
         <details>
           <summary>Panel şifresi değişti</summary>
-          <p>Başlat menüsü → Staff Asistan → Panel hesabı satırında <kbd>Hesabı değiştir</kbd>.</p>
+          <p><span data-os="windows">Başlat menüsü</span><span data-os="mac">Spotlight (⌘ + boşluk)</span> → Staff Asistan → Panel hesabı satırında <kbd>Hesabı değiştir</kbd>.</p>
         </details>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Staff Asistan · <a href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases">Tüm sürümler</a><span id="ozet" hidden> · SHA-256: <code id="ozetDeger"></code></span></p>
+    <p>Staff Asistan · <a href="https://github.com/EfeSipahi/staff-asistan-kurulum/releases">Tüm sürümler</a><span id="ozet" data-os="windows" hidden> · SHA-256: <code id="ozetDeger"></code></span><span id="ozetMac" data-os="mac" hidden> · SHA-256: <code id="ozetMacDeger"></code></span></p>
   </footer>
 </div>
 
 <script>
-  // Son sürümün numarası, tarihi, boyutu ve notları. Okunamazsa İndir düğmesi yine çalışır (her zaman son sürüme gider).
+  // Windows / Mac seçimi: sayfanın bütün data-os bölümleri değişir; adres ?os=… olur (bağlantı paylaşılınca aynı seçimle açılır).
+  const secimler = document.querySelectorAll("[data-sec]");
+  function sec(os) {
+    if (os === "mac") document.documentElement.setAttribute("data-os", "mac"); else document.documentElement.removeAttribute("data-os");
+    for (const b of secimler) b.setAttribute("aria-pressed", String(b.dataset.sec === os));
+  }
+  sec(document.documentElement.getAttribute("data-os") === "mac" ? "mac" : "windows");
+  for (const b of secimler) b.onclick = () => {
+    sec(b.dataset.sec);
+    try { const u = new URL(location.href); u.searchParams.set("os", b.dataset.sec); history.replaceState(null, "", u); } catch {}
+  };
+
+  // Son sürümün numarası, tarihi, boyutu, notları ve dosya özetleri. Okunamazsa indirme düğmeleri yine çalışır (her zaman son sürüme gider).
+  // Mac dosyası son sürümde yoksa Mac düğmesi yerine "henüz yayınlanmadı" yazar.
   (async () => {
     try {
       const r = await fetch("https://api.github.com/repos/EfeSipahi/staff-asistan-kurulum/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
       if (!r.ok) return;
       const s = await r.json();
-      const exe = (s.assets || []).find((a) => a.name === "StaffAsistan.exe");
       const tarih = new Date(s.published_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-      const boyut = exe ? ` · ${Math.round(exe.size / 1048576)} MB` : "";
-      const surum = document.getElementById("surum");
-      surum.textContent = `Sürüm ${String(s.tag_name).replace(/^v/, "")} · ${tarih}${boyut}`;
-      surum.hidden = false;
       const govde = String(s.body || "");
-      const ozet = govde.match(/SHA-256:\s*([0-9a-f]{64})/i);
-      const notlar = govde.replace(/SHA-256:\s*[0-9a-f]{64}/i, "").trim();
+      const satirlar = [[/SHA-256:\s*([0-9a-f]{64})/i, "StaffAsistan.exe", "surum", "ozet"], [/SHA-256 \(Mac\):\s*([0-9a-f]{64})/i, "StaffAsistan-Mac.zip", "surumMac", "ozetMac"]];
+      for (const [desen, ad, surumId, ozetId] of satirlar) {
+        const dosya = (s.assets || []).find((a) => a.name === ad);
+        if (!dosya) { if (ad.endsWith(".zip")) { document.getElementById("indirMac").hidden = true; document.getElementById("macYok").hidden = false; } continue; }
+        const surum = document.getElementById(surumId);
+        surum.textContent = `Sürüm ${String(s.tag_name).replace(/^v/, "")} · ${tarih} · ${Math.round(dosya.size / 1048576)} MB`;
+        surum.hidden = false;
+        const ozet = (String(dosya.digest || "").match(/^sha256:([0-9a-f]{64})$/i) || govde.match(desen) || [])[1];
+        if (ozet) { document.getElementById(ozetId + "Deger").textContent = ozet; document.getElementById(ozetId).hidden = false; }
+      }
+      const notlar = govde.replace(/SHA-256( \(Mac\))?:\s*[0-9a-f]{64}/gi, "").trim();
       if (notlar) { document.getElementById("notlar").textContent = notlar; document.getElementById("neler").hidden = false; }
-      if (ozet) { document.getElementById("ozetDeger").textContent = ozet[1]; document.getElementById("ozet").hidden = false; }
     } catch {}
   })();
 </script>
