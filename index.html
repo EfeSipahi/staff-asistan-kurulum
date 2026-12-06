@@ -70,6 +70,7 @@
   .adim > div > :last-child { margin-bottom: 0; }
   figure { margin: 14px 0 0; }
   figure img { display: block; width: auto; max-width: min(100%, 560px); height: auto; border: 1px solid var(--cizgi); border-radius: 10px; }
+  figure img.pencere { border: 0; border-radius: 0; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .22)); }
   .not { border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; font-size: 15px; background: var(--uyari-acik); color: var(--uyari); }
   kbd { font: inherit; font-weight: 600; white-space: nowrap; }
   details { border-top: 1px solid var(--cizgi); padding: 12px 0; }
@@ -242,9 +243,14 @@
         <h3>Açın ve Mac'in onayını verin</h3>
         <p>Staff Asistan, Apple'a kayıtlı bir geliştirici imzası taşımadığı için Mac ilk açılışta uygulamayı engeller. Onay bir kez verilir:</p>
         <ol>
-          <li>İndirilenler'de <b>Staff Asistan</b>'a çift tıklayın. Mac uygulamanın açılmadığını söyler: <kbd>Bitti</kbd>'ye basın (eski macOS'ta <kbd>Vazgeç</kbd>). <kbd>Çöp Sepeti'ne Taşı</kbd>'yı seçmeyin.</li>
-          <li>Sol üstteki Apple menüsü (elma simgesi) → <kbd>Sistem Ayarları</kbd> → <kbd>Gizlilik ve Güvenlik</kbd>. Sayfayı aşağı kaydırın; Staff Asistan'ın engellendiğini söyleyen satırdaki <kbd>Yine de Aç</kbd>'a basın.</li>
-          <li>Açılan pencerede yine <kbd>Yine de Aç</kbd>'a basın ve Mac'inizin şifresini girin (ya da Touch ID). Kurulum penceresi açılır.</li>
+          <li>İndirilenler'de <b>Staff Asistan</b>'a çift tıklayın. Mac "Staff Asistan" Açılmadı der: <kbd>Bitti</kbd>'ye basın (eski macOS'ta <kbd>Vazgeç</kbd>). <kbd>Çöp Sepeti'ne Taşı</kbd>'yı seçmeyin.
+            <figure><img class="pencere" src="img/mac-3a-acilmadi.png" alt="Mac uyarısı: Staff Asistan Açılmadı; Bitti düğmesi" width="282" height="300" loading="lazy"></figure></li>
+          <li>Sol üstteki Apple menüsü (elma simgesi) → <kbd>Sistem Ayarları</kbd> → <kbd>Gizlilik ve Güvenlik</kbd>. Sayfayı en alttaki <b>Güvenlik</b> bölümüne kaydırın; "Staff Asistan", Mac'inizi korumak için engellendi satırındaki <kbd>Yine de Aç</kbd>'a basın.
+            <figure><img src="img/mac-3b-yine-de-ac.png" alt="Sistem Ayarları, Gizlilik ve Güvenlik: Güvenlik bölümünde Yine de Aç düğmesi" width="530" height="420" loading="lazy"></figure></li>
+          <li>"Staff Asistan" açılsın mı? penceresinde yine <kbd>Yine de Aç</kbd>'a basın.
+            <figure><img class="pencere" src="img/mac-3c-acilsin-mi.png" alt="Mac sorusu: Staff Asistan açılsın mı? Yine de Aç düğmesi" width="282" height="350" loading="lazy"></figure></li>
+          <li>Mac'inizin şifresini girip <kbd>Tamam</kbd>'a basın (ya da Touch ID kullanın). Kurulum penceresi açılır.
+            <figure><img class="pencere" src="img/mac-3d-parola.png" alt="Şifre penceresi: şifreyi girip Tamam" width="282" height="360" loading="lazy"></figure></li>
         </ol>
         <p class="soluk">Pencere, Chrome ya da Edge kuruluysa ayrı bir pencerede, değilse Safari'de yeni bir sekmede açılır. Kurulum bitene kadar kapatmayın.</p>
       </div></div>
